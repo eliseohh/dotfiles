@@ -144,7 +144,6 @@
 ;;    org-roam): ocio (juegos/libros), académico, archivo y alfred.
 (defvar +org-agenda-exclude
   '("personal/ocio/"
-    "academico/"
     "archivo/"
     "^alfred/")
   "Vault-relative paths excluded from `org-agenda-files'.")
