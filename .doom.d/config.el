@@ -141,12 +141,12 @@
 ;;    basename starting with `.', `#' or `~' — i.e. `.#foo.org' (lock),
 ;;    `#foo.org#' (auto-save) and `~foo.org' (Boox/temp scratch).
 ;;    Additionally exclude non-actionable lists from the agenda (they stay in
-;;    org-roam): games, books, the Orgzly manual and Academic notes.
+;;    org-roam): ocio (juegos/libros), académico, archivo y alfred.
 (defvar +org-agenda-exclude
-  '("personal/juegos.org"
-    "personal/libros.org"
-    "Primeros pasos con Orgzly.org"
-    "^Academic/")
+  '("personal/ocio/"
+    "academico/"
+    "archivo/"
+    "^alfred/")
   "Vault-relative paths excluded from `org-agenda-files'.")
 
 (defun +org-agenda-file-p (f)
