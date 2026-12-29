@@ -53,6 +53,27 @@
 (setq +org-capture-todo-file "inbox.org"
       +org-capture-notes-file "inbox.org")
 
+;; ── Alfred: estados, captura y agenda (2026-12-29) ──────────────────────
+;; Convenciones compartidas entre Emacs y `alfred org` (ver
+;; ~/_personal/alfred/docs/org-doom-review.md).
+(after! org
+  (setq org-todo-keywords
+        '((sequence "TODO(t)" "NEXT(n)" "WAITING(w@/!)" "|" "DONE(d!)" "CANCELLED(c@/!)")))
+  (setq org-log-done 'time
+        org-deadline-warning-days 3
+        org-agenda-start-on-weekday 1)
+  (setq org-capture-templates
+        '(("t" "Tarea → inbox" entry (file+headline "~/org-notes/inbox.org" "Inbox")
+           "* TODO %?\n%i\n%a" :prepend t)
+          ("n" "Nota → inbox" entry (file+headline "~/org-notes/inbox.org" "Notes")
+           "* %U %?\n%i\n%a" :prepend t)))
+  (setq org-agenda-custom-commands
+        '(("h" "Hoy" agenda "" ((org-agenda-span 'day)))
+          ("s" "Semana" agenda "" ((org-agenda-span 7)))
+          ("n" "Next" todo "NEXT")
+          ("w" "Esperando" todo "WAITING")
+          ("i" "Inbox" todo "TODO" nil ("~/org-notes/inbox.org")))))
+
 ;; ── Native compilation on Windows (added during perf setup) ─────────────
 ;; This Emacs 30.2 build (MSVCRT, MSYS2 gcc-14.2 runtime) bundles libgccjit's
 ;; dependencies but not libgccjit itself.  A matching libgccjit-0.dll was
@@ -119,6 +140,19 @@
 ;; 2. Only treat *real* notes as agenda files. A note is `foo.org'; skip any
 ;;    basename starting with `.', `#' or `~' — i.e. `.#foo.org' (lock),
 ;;    `#foo.org#' (auto-save) and `~foo.org' (Boox/temp scratch).
+;;    Additionally exclude non-actionable lists from the agenda (they stay in
+;;    org-roam): games, books, the Orgzly manual and Academic notes.
+(defvar +org-agenda-exclude
+  '("personal/juegos.org"
+    "personal/libros.org"
+    "Primeros pasos con Orgzly.org"
+    "^Academic/")
+  "Vault-relative paths excluded from `org-agenda-files'.")
+
+(defun +org-agenda-file-p (f)
+  (let ((rel (file-relative-name f org-directory)))
+    (not (seq-some (lambda (re) (string-match-p re rel)) +org-agenda-exclude))))
+
 (defun +org-refresh-agenda-files-h (&rest _)
   "Rescan `org-directory' for agenda files.
 `directory-files-recursively' only snapshots the tree once, so files
@@ -126,7 +160,8 @@ or folders created after startup (e.g. a freshly synced `personal/agenda.org')
 stay invisible until a reload. Re-run it before every agenda build so new
 notes show up automatically."
   (setq org-agenda-files
-        (directory-files-recursively org-directory "\\`[^.#~].*\\.org\\'")))
+        (seq-filter #'+org-agenda-file-p
+                    (directory-files-recursively org-directory "\\`[^.#~].*\\.org\\'"))))
 
 ;; Build the list once now, and refresh it before each agenda/todo view.
 (+org-refresh-agenda-files-h)
