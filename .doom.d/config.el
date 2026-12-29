@@ -197,3 +197,17 @@ Prepended to `exec-path' and $PATH so subprocesses inherit them too.")
 
 (map! :leader
       :desc "OpenCode agent shell" "o c" #'agent-shell-opencode-start-agent)
+
+;; ── Inline images + paste images in Org (Obsidian-style) ────────────────
+;; Emacs 31 / Org 9.8 already ship a native `yank-media' handler for images:
+;; copying an image puts it in `org-attach-id-dir' (Doom sets that to
+;; `~/org-notes/.attach/') and inserts a link. Two things were missing:
+;;   1. `org-startup-with-inline-images' is nil, so links stay as text
+;;      until you toggle them (Doom's `zi'). Show images on open instead.
+;;   2. `yank-media' has no keybinding in Org. Bind a free key so pasting
+;;      an image is one keystroke (C-y is still plain `org-yank').
+(after! org
+  (setq org-startup-with-inline-images t))
+
+(map! :after org :map org-mode-map
+      :desc "Paste image from clipboard" "C-c C-x i" #'yank-media)
